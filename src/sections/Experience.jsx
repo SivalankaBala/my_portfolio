@@ -3,6 +3,7 @@ import { motion, useScroll, useTransform } from 'framer-motion';
 import { Award } from 'lucide-react';
 import { EXPERIENCES } from '../data/timeline';
 import SectionHeading from '../components/ui/SectionHeading';
+import SpotlightCard from '../components/ui/SpotlightCard';
 
 export default function Experience() {
   const containerRef = useRef(null);
@@ -15,12 +16,7 @@ export default function Experience() {
   return (
     <section id="experience" className="relative py-24 sm:py-28">
       <div className="mx-auto max-w-6xl px-5 sm:px-6">
-        <SectionHeading
-          index="04"
-          eyebrow="Experience & Achievements"
-          title="Leadership, hackathons & continuous learning."
-          subtitle="Milestones outside the classroom where I build, mentor, and ship."
-        />
+        <SectionHeading index="04" title="PROJECT WORKS" />
 
         <div ref={containerRef} className="relative ml-3 pl-8 sm:ml-6 sm:pl-12">
           {/* Static background track */}
@@ -37,13 +33,14 @@ export default function Experience() {
 
           <div className="space-y-8">
             {EXPERIENCES.map((exp, idx) => (
-              <motion.article
+              <SpotlightCard
+                as="article"
                 key={exp.id}
                 initial={{ opacity: 0, x: -16 }}
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true, amount: 0.3 }}
                 transition={{ duration: 0.5, delay: idx * 0.08 }}
-                className="glass-card spotlight-card relative rounded-2xl p-6 sm:p-7"
+                className="relative rounded-2xl p-6 sm:p-7"
               >
                 {/* Timeline node dot */}
                 <span
@@ -74,7 +71,7 @@ export default function Experience() {
                     </span>
                   ))}
                 </div>
-              </motion.article>
+              </SpotlightCard>
             ))}
           </div>
         </div>

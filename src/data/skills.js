@@ -4,7 +4,7 @@ export const SKILL_CATEGORIES = [
     category: 'Frontend',
     subtitle: 'Interactive interfaces & motion',
     accentTag: 'UI / UX',
-    skills: ['HTML5', 'CSS3', 'JavaScript (ES6+)', 'React.js', 'Tailwind CSS', 'Framer Motion'],
+    skills: ['HTML5', 'CSS3', 'React.js', 'Tailwind CSS'],
   },
   {
     id: 'backend',
@@ -15,14 +15,14 @@ export const SKILL_CATEGORIES = [
   },
   {
     id: 'database',
-    category: 'Database & Cloud',
+    category: 'Database',
     subtitle: 'Persistent storage & realtime',
     accentTag: 'DATA',
-    skills: ['MongoDB', 'Firebase', 'Firestore'],
+    skills: ['MongoDB', 'PostgreSQL'],
   },
   {
     id: 'programming',
-    category: 'Programming',
+    category: 'Languages',
     subtitle: 'Core languages & DSA',
     accentTag: 'CORE',
     skills: ['Python', 'Java', 'JavaScript'],
@@ -36,9 +36,9 @@ export const SKILL_CATEGORIES = [
   },
   {
     id: 'tools',
-    category: 'Tools & Workflow',
+    category: 'TOOLS & CLOUD',
     subtitle: 'Version control & deployment',
     accentTag: 'DEVOPS',
-    skills: ['Git', 'GitHub', 'Postman', 'Vite', 'Vercel'],
+    skills: ['Git', 'GitHub', 'Postman', 'VS Code', 'Antigravity', 'Vite', 'Vercel', 'Render'],
   },
 ];

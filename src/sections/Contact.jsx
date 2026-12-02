@@ -1,13 +1,15 @@
 import { useState } from 'react';
-import { motion } from 'framer-motion';
 import { Check, Copy, Github, Linkedin, Mail, Send } from 'lucide-react';
 import { PROFILE } from '../data/profile';
 import SectionHeading from '../components/ui/SectionHeading';
 import MagneticButton from '../components/ui/MagneticButton';
+import SpotlightCard from '../components/ui/SpotlightCard';
+
+const WEB3FORMS_KEY = import.meta.env.VITE_WEB3FORMS_KEY;
 
 export default function Contact() {
   const [formState, setFormState] = useState({ name: '', email: '', message: '', company: '' });
-  const [status, setStatus] = useState('idle'); // idle | sending | sent | error
+  const [status, setStatus] = useState('idle'); // idle | sending | sent | mailto | error
   const [copied, setCopied] = useState(false);
 
   const handleCopyEmail = async () => {
@@ -20,7 +22,7 @@ export default function Contact() {
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     // Honeypot check to silently drop bot submissions
     if (formState.company) return;
@@ -31,16 +33,40 @@ export default function Contact() {
     }
 
     setStatus('sending');
-    // Opens user's email client with prefilled body; ready to swap with EmailJS/Web3Forms API
-    setTimeout(() => {
-      const subject = encodeURIComponent(`Portfolio Inquiry from ${formState.name}`);
-      const body = encodeURIComponent(
-        `Name: ${formState.name}\nEmail: ${formState.email}\n\n${formState.message}`
-      );
-      window.location.href = `mailto:${PROFILE.email}?subject=${subject}&body=${body}`;
-      setStatus('sent');
-      setFormState({ name: '', email: '', message: '', company: '' });
-    }, 350);
+
+    // If VITE_WEB3FORMS_KEY is configured, submit directly in-page without leaving the site
+    if (WEB3FORMS_KEY) {
+      try {
+        const res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({
+            access_key: WEB3FORMS_KEY,
+            name: formState.name,
+            email: formState.email,
+            message: formState.message,
+            subject: `Portfolio Inquiry from ${formState.name}`,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error('Delivery failed');
+        setStatus('sent');
+        setFormState({ name: '', email: '', message: '', company: '' });
+        return;
+      } catch {
+        setStatus('error');
+        return;
+      }
+    }
+
+    // Fallback: open pre-filled email draft
+    const subject = encodeURIComponent(`Portfolio Inquiry from ${formState.name}`);
+    const body = encodeURIComponent(
+      `Name: ${formState.name}\nEmail: ${formState.email}\n\n${formState.message}`
+    );
+    window.location.href = `mailto:${PROFILE.email}?subject=${subject}&body=${body}`;
+    setStatus('mailto');
+    setFormState({ name: '', email: '', message: '', company: '' });
   };
 
   return (
@@ -55,12 +81,12 @@ export default function Contact() {
 
         <div className="grid gap-8 lg:grid-cols-12">
           {/* Contact Info Panel */}
-          <motion.div
+          <SpotlightCard
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.25 }}
             transition={{ duration: 0.5 }}
-            className="glass-card spotlight-card flex flex-col justify-between rounded-3xl p-6 sm:p-8 lg:col-span-5"
+            className="flex flex-col justify-between rounded-3xl p-6 sm:p-8 lg:col-span-5"
           >
             <div>
               <h3 className="font-display text-2xl font-bold text-white">Get in touch</h3>
@@ -124,17 +150,18 @@ export default function Contact() {
                 Mail
               </a>
             </div>
-          </motion.div>
+          </SpotlightCard>
 
           {/* Contact Form */}
-          <motion.form
-            onSubmit={handleSubmit}
+          <SpotlightCard
+            as="div"
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.25 }}
             transition={{ duration: 0.5, delay: 0.1 }}
-            className="glass-card spotlight-card rounded-3xl p-6 sm:p-8 lg:col-span-7"
+            className="rounded-3xl p-6 sm:p-8 lg:col-span-7"
           >
+            <form onSubmit={handleSubmit}>
             {/* Hidden honeypot input for anti-spam */}
             <input
               type="text"
@@ -217,16 +244,22 @@ export default function Contact() {
 
               {status === 'sent' && (
                 <p className="font-mono text-xs text-[#B9F36B]">
+                  Message sent! Thanks for reaching out.
+                </p>
+              )}
+              {status === 'mailto' && (
+                <p className="font-mono text-xs text-[#B9F36B]">
                   Mail client launched! Looking forward to connecting.
                 </p>
               )}
               {status === 'error' && (
                 <p className="font-mono text-xs text-rose-400">
-                  Please fill in all fields before sending.
+                  Please check your details and try again.
                 </p>
               )}
             </div>
-          </motion.form>
+            </form>
+          </SpotlightCard>
         </div>
       </div>
     </section>

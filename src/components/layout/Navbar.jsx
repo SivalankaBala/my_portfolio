@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
-import { Menu, X, ArrowUpRight } from 'lucide-react';
+import { Menu, X, ArrowUpRight, Command, Moon, Sun } from 'lucide-react';
 import { PROFILE } from '../../data/profile';
 
 const NAV_LINKS = [
@@ -13,7 +13,7 @@ const NAV_LINKS = [
   { label: 'Contact', href: '#contact', id: 'contact' },
 ];
 
-export default function Navbar() {
+export default function Navbar({ onOpenCommand, theme = 'dark', onToggleTheme }) {
   const [activeId, setActiveId] = useState('hero');
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -85,7 +85,49 @@ export default function Navbar() {
           })}
         </ul>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-[#20232C]/80 text-gray-200 transition hover:border-[#B9F36B]/50 hover:text-[#B9F36B]"
+          >
+            <AnimatePresence mode="wait" initial={false}>
+              {theme === 'dark' ? (
+                <motion.span
+                  key="sun"
+                  initial={{ rotate: -90, opacity: 0, scale: 0.7 }}
+                  animate={{ rotate: 0, opacity: 1, scale: 1 }}
+                  exit={{ rotate: 90, opacity: 0, scale: 0.7 }}
+                  transition={{ duration: 0.2 }}
+                >
+                  <Sun className="h-4 w-4 text-[#B9F36B]" />
+                </motion.span>
+              ) : (
+                <motion.span
+                  key="moon"
+                  initial={{ rotate: 90, opacity: 0, scale: 0.7 }}
+                  animate={{ rotate: 0, opacity: 1, scale: 1 }}
+                  exit={{ rotate: -90, opacity: 0, scale: 0.7 }}
+                  transition={{ duration: 0.2 }}
+                >
+                  <Moon className="h-4 w-4 text-slate-800" />
+                </motion.span>
+              )}
+            </AnimatePresence>
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenCommand}
+            aria-label="Open quick command palette"
+            className="hidden items-center gap-1.5 rounded-xl border border-white/10 bg-[#20232C]/80 px-3 py-2 font-mono text-xs text-gray-300 transition hover:border-[#B9F36B]/50 hover:text-[#B9F36B] lg:inline-flex"
+          >
+            <Command className="h-3.5 w-3.5" />
+            <span>K</span>
+          </button>
+
           <a
             href="#contact"
             className="hidden items-center gap-1.5 rounded-xl bg-[#B9F36B] px-4 py-2 text-xs font-semibold text-[#101116] transition hover:brightness-110 sm:inline-flex"

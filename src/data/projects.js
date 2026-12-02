@@ -3,6 +3,7 @@ export const PROJECTS = [
     id: 'ai-agriculture-system',
     title: 'AI-Powered Agriculture System',
     category: 'AI / ML · Full-Stack',
+    filterTags: ['AI / ML', 'Full-Stack'],
     year: '2025',
     summary:
       'An integrated precision-farming intelligence suite offering plant disease detection, crop recommendation, yield prediction, and disease risk forecasting.',
@@ -29,6 +30,7 @@ export const PROJECTS = [
     id: 'agroconnect',
     title: 'AgroConnect',
     category: 'MERN Stack · Marketplace',
+    filterTags: ['Full-Stack'],
     year: '2025',
     summary:
       'A direct farmer-to-buyer digital marketplace eliminating middlemen and enabling transparent pricing, fresh produce discovery, and streamlined order workflows.',
@@ -55,6 +57,7 @@ export const PROJECTS = [
     id: 'neural-analytics-sandbox',
     title: 'Predictive Risk & Analytics Lab',
     category: 'Data Science · Hackathon',
+    filterTags: ['AI / ML', 'Hackathon'],
     year: '2024',
     summary:
       'Modular experimentation toolkit and interactive dashboard for evaluating ML classification pipelines, confusion matrices, and live API inference latency.',

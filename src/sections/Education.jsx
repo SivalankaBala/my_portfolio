@@ -1,73 +1,88 @@
 import { motion } from 'framer-motion';
-import { GraduationCap } from 'lucide-react';
+import { Award, Calendar, GraduationCap, MapPin } from 'lucide-react';
 import { EDUCATION } from '../data/timeline';
 import SectionHeading from '../components/ui/SectionHeading';
+import TiltCard from '../components/ui/TiltCard';
 
 export default function Education() {
   return (
     <section id="education" className="relative py-24 sm:py-28">
       <div className="mx-auto max-w-6xl px-5 sm:px-6">
-        <SectionHeading
-          index="05"
-          eyebrow="Academics"
-          title="Academic background & milestones."
-          subtitle="Educational progression from secondary school through Computer Science engineering."
-        />
+        <div className="border-t border-white/8 pt-12">
+          <SectionHeading index="05" icon={GraduationCap} title="EDUCATION JOURNEY" />
 
-        <div className="space-y-6">
-          {EDUCATION.map((edu, idx) => (
-            <motion.div
-              key={edu.id}
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.25 }}
-              transition={{ duration: 0.5, delay: idx * 0.08 }}
-              className="glass-card spotlight-card rounded-3xl p-6 sm:p-8"
-            >
-              <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
-                <div className="flex items-start gap-4">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#B9F36B]/30 bg-[#B9F36B]/10 text-[#B9F36B]">
-                    <GraduationCap className="h-6 w-6" />
-                  </div>
+          <div className="grid gap-5 md:grid-cols-3">
+            {EDUCATION.map((edu, idx) => (
+              <motion.div
+                key={edu.id}
+                initial={{ opacity: 0, y: 36, scale: 0.94 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                whileHover={{ y: -6 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{
+                  duration: 0.55,
+                  delay: idx * 0.12,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+              >
+                <TiltCard
+                  maxTilt={6}
+                  className="group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl p-6"
+                >
+                  {/* Animated top accent sweep on hover */}
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 bg-gradient-to-r from-[#B9F36B] via-emerald-300 to-transparent transition-transform duration-500 group-hover:scale-x-100"
+                  />
+
                   <div>
-                    <h3 className="font-display text-xl font-bold text-white sm:text-2xl">
-                      {edu.degree}
-                    </h3>
-                    <p className="mt-1 text-base font-medium text-gray-300">
-                      {edu.institution}
-                    </p>
-                  </div>
-                </div>
+                    {/* Top row: Calendar + Date & optional CURRENT pill */}
+                    <div className="flex min-h-[26px] items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-2 font-mono text-xs text-[#B9F36B]">
+                        <Calendar className="h-3.5 w-3.5 shrink-0 transition-transform duration-300 group-hover:scale-110" />
+                        {edu.period}
+                      </span>
 
-                <div className="flex flex-wrap items-center gap-2 sm:flex-col sm:items-end">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-full border border-[#B9F36B]/40 bg-[#B9F36B]/15 px-3 py-1 font-mono text-xs font-semibold text-[#B9F36B]">
+                      {edu.isCurrent && (
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#B9F36B]/40 bg-[#B9F36B]/10 px-3 py-0.5 font-mono text-[10px] font-semibold tracking-wider text-[#B9F36B] uppercase">
+                          <span className="relative flex h-1.5 w-1.5">
+                            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#B9F36B] opacity-75" />
+                            <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#B9F36B]" />
+                          </span>
+                          CURRENT
+                        </span>
+                      )}
+                    </div>
+
+                    {/* Institution */}
+                    <h3 className="mt-4 font-display text-lg font-bold leading-snug text-white transition-colors duration-300 group-hover:text-[#B9F36B] sm:text-xl">
+                      {edu.institution}
+                    </h3>
+
+                    {/* Location */}
+                    <p className="mt-1.5 inline-flex items-center gap-1.5 text-xs text-gray-400">
+                      <MapPin className="h-3.5 w-3.5 shrink-0 text-gray-500 transition-transform duration-300 group-hover:-translate-y-0.5" />
+                      {edu.location}
+                    </p>
+
+                    {/* Degree / Program */}
+                    <p className="mt-4 text-sm text-gray-300">{edu.degree}</p>
+                  </div>
+
+                  {/* Bottom row: Performance label & score */}
+                  <div className="mt-6 flex items-center justify-between gap-2 border-t border-white/10 pt-4">
+                    <span className="inline-flex items-center gap-1.5 font-mono text-[11px] tracking-wider text-gray-400 uppercase">
+                      <Award className="h-3.5 w-3.5 text-[#B9F36B] transition-transform duration-300 group-hover:rotate-12" />
+                      PERFORMANCE
+                    </span>
+                    <span className="font-mono text-xs font-semibold text-[#B9F36B] transition-transform duration-300 group-hover:scale-105">
                       {edu.score}
                     </span>
-                    <span className="rounded-full border border-white/10 bg-[#101116] px-3 py-1 font-mono text-xs text-gray-300">
-                      {edu.status}
-                    </span>
                   </div>
-                  <span className="font-mono text-xs text-gray-400">{edu.period}</span>
-                </div>
-              </div>
-
-              <p className="mt-5 max-w-3xl text-sm leading-relaxed text-gray-400 sm:text-base">
-                {edu.description}
-              </p>
-
-              <div className="mt-6 flex flex-wrap gap-2 border-t border-white/10 pt-5">
-                {edu.coursework.map((course) => (
-                  <span
-                    key={course}
-                    className="rounded-lg border border-white/10 bg-[#101116] px-3 py-1.5 font-mono text-xs text-gray-300"
-                  >
-                    {course}
-                  </span>
-                ))}
-              </div>
-            </motion.div>
-          ))}
+                </TiltCard>
+              </motion.div>
+            ))}
+          </div>
         </div>
       </div>
     </section>

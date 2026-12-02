@@ -7,7 +7,7 @@ import MagneticButton from '../components/ui/MagneticButton';
 
 const HeroCanvas = lazy(() => import('../components/three/HeroCanvas'));
 
-export default function Hero() {
+export default function Hero({ theme = 'dark' }) {
   const sectionRef = useRef(null);
   const coreCardRef = useRef(null);
   const { scrollYProgress } = useScroll({
@@ -87,7 +87,7 @@ export default function Hero() {
             transition={{ duration: 0.6, delay: 0.25 }}
             className="mt-5 max-w-xl text-lg leading-relaxed text-gray-300 sm:text-xl"
           >
-            <span className="bg-gradient-to-r from-[#B9F36B] to-emerald-300 bg-clip-text font-semibold text-transparent">
+            <span className="hero-role-gradient bg-gradient-to-r from-[#B9F36B] to-emerald-300 bg-clip-text font-semibold text-transparent">
               {PROFILE.role}
             </span>{' '}
             — {PROFILE.tagline}
@@ -158,7 +158,7 @@ export default function Hero() {
             className="glass-card relative mx-auto aspect-square w-full max-w-[460px] overflow-hidden rounded-3xl border border-white/12 p-4"
           >
             {/* Subtle corner badge */}
-            <div className="pointer-events-none absolute top-4 left-4 z-30 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#101116]/75 px-3 py-1 backdrop-blur-md">
+            <div className="hero-overlay-card pointer-events-none absolute top-4 left-4 z-30 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#101116]/75 px-3 py-1 backdrop-blur-md">
               <Sparkles className="h-3.5 w-3.5 text-[#B9F36B]" />
               <span className="font-mono text-[11px] text-gray-200">Interactive 3D Core</span>
             </div>
@@ -171,7 +171,7 @@ export default function Hero() {
                   </div>
                 }
               >
-                <HeroCanvas />
+                <HeroCanvas theme={theme} />
               </Suspense>
             </div>
 
@@ -197,14 +197,14 @@ export default function Hero() {
                   />
                   <div
                     aria-hidden="true"
-                    className="absolute inset-0 bg-gradient-to-t from-[#101116]/55 via-transparent to-transparent"
+                    className="hero-portrait-fade absolute inset-0 bg-gradient-to-t from-[#101116]/55 via-transparent to-transparent"
                   />
                 </div>
               </motion.div>
             </div>
 
             {/* Floating Profile Card Overlay */}
-            <div className="pointer-events-none absolute right-4 bottom-4 left-4 z-30 rounded-2xl border border-white/12 bg-[#101116]/85 p-3.5 backdrop-blur-xl">
+            <div className="hero-overlay-card pointer-events-none absolute right-4 bottom-4 left-4 z-30 rounded-2xl border border-white/12 bg-[#101116]/85 p-3.5 backdrop-blur-xl">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <img

@@ -2,9 +2,10 @@ import { useMemo, useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 
-function NeuralCore() {
+function NeuralCore({ isLight }) {
   const groupRef = useRef(null);
   const outerWireRef = useRef(null);
+  const accentColor = isLight ? '#4D8B11' : '#B9F36B';
 
   const particlePositions = useMemo(() => {
     const count = 140;
@@ -43,19 +44,28 @@ function NeuralCore() {
       {/* Outer neon lime wireframe shell framing the central portrait */}
       <mesh ref={outerWireRef} scale={1.58}>
         <icosahedronGeometry args={[1.15, 1]} />
-        <meshBasicMaterial color="#B9F36B" wireframe transparent opacity={0.28} />
+        <meshBasicMaterial
+          color={accentColor}
+          wireframe
+          transparent
+          opacity={isLight ? 0.35 : 0.28}
+        />
       </mesh>
 
       {/* Primary orbital accent ring */}
       <mesh rotation={[Math.PI / 3, 0.25, 0]}>
         <torusGeometry args={[1.92, 0.015, 12, 96]} />
-        <meshBasicMaterial color="#B9F36B" transparent opacity={0.42} />
+        <meshBasicMaterial color={accentColor} transparent opacity={isLight ? 0.45 : 0.42} />
       </mesh>
 
       {/* Secondary counter-tilted orbital ring */}
       <mesh rotation={[-Math.PI / 4, -0.35, 0.2]}>
         <torusGeometry args={[2.12, 0.01, 12, 96]} />
-        <meshBasicMaterial color="#60A5FA" transparent opacity={0.25} />
+        <meshBasicMaterial
+          color={isLight ? '#2563EB' : '#60A5FA'}
+          transparent
+          opacity={isLight ? 0.3 : 0.25}
+        />
       </mesh>
 
       {/* Lightweight procedural node cloud */}
@@ -68,7 +78,7 @@ function NeuralCore() {
             itemSize={3}
           />
         </bufferGeometry>
-        <pointsMaterial color="#B9F36B" size={0.05} transparent opacity={0.8} sizeAttenuation />
+        <pointsMaterial color={accentColor} size={0.05} transparent opacity={0.8} sizeAttenuation />
       </points>
     </group>
   );
@@ -78,7 +88,9 @@ function NeuralCore() {
  * Lazy-loaded procedural 3D hero scene.
  * Zero external .glb downloads for fast initial page performance.
  */
-export default function HeroCanvas() {
+export default function HeroCanvas({ theme = 'dark' }) {
+  const isLight = theme === 'light';
+
   return (
     <div className="h-full w-full" aria-hidden="true">
       <Canvas
@@ -87,9 +99,9 @@ export default function HeroCanvas() {
         gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
       >
         <ambientLight intensity={0.65} />
-        <directionalLight position={[4, 4, 4]} intensity={1.8} color="#B9F36B" />
+        <directionalLight position={[4, 4, 4]} intensity={1.8} color={isLight ? '#4D8B11' : '#B9F36B'} />
         <directionalLight position={[-4, -3, 2]} intensity={0.7} color="#60A5FA" />
-        <NeuralCore />
+        <NeuralCore isLight={isLight} />
       </Canvas>
     </div>
   );

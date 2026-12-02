@@ -1,13 +1,22 @@
-import { useState } from 'react';
-import { motion } from 'framer-motion';
+import { useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpRight, Github, Layers } from 'lucide-react';
 import { PROJECTS } from '../data/projects';
 import SectionHeading from '../components/ui/SectionHeading';
 import TiltCard from '../components/ui/TiltCard';
 import ProjectModal from '../components/ui/ProjectModal';
+import GitHubRepos from '../components/ui/GitHubRepos';
+
+const FILTERS = ['All', 'AI / ML', 'Full-Stack', 'Hackathon'];
 
 export default function Projects() {
   const [selectedProject, setSelectedProject] = useState(null);
+  const [activeFilter, setActiveFilter] = useState('All');
+
+  const visibleProjects = useMemo(() => {
+    if (activeFilter === 'All') return PROJECTS;
+    return PROJECTS.filter((p) => p.filterTags?.includes(activeFilter));
+  }, [activeFilter]);
 
   return (
     <section id="projects" className="relative py-24 sm:py-28">
@@ -16,18 +25,48 @@ export default function Projects() {
           index="03"
           eyebrow="Featured Work"
           title="Projects built to solve real problems."
-          subtitle="Click any project card to explore the problem statement, architecture, and core capabilities."
+          subtitle="Filter by domain or click any project card to explore the problem statement, architecture, and core capabilities."
         />
 
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {PROJECTS.map((project, idx) => (
-            <motion.div
-              key={project.id}
-              initial={{ opacity: 0, y: 28 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.5, delay: idx * 0.1 }}
-            >
+        {/* Animated category filter pills */}
+        <div className="mb-8 flex flex-wrap items-center gap-2">
+          {FILTERS.map((filter) => {
+            const isActive = activeFilter === filter;
+            return (
+              <button
+                key={filter}
+                type="button"
+                onClick={() => setActiveFilter(filter)}
+                className={`relative rounded-xl px-4 py-2 font-mono text-xs font-medium transition ${
+                  isActive
+                    ? 'text-[#101116]'
+                    : 'border border-white/10 bg-[#20232C]/70 text-gray-300 hover:border-white/25 hover:text-white'
+                }`}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="project-filter-pill"
+                    transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                    className="absolute inset-0 rounded-xl bg-[#B9F36B]"
+                  />
+                )}
+                <span className="relative z-10">{filter}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <motion.div layout className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <AnimatePresence mode="popLayout">
+            {visibleProjects.map((project, idx) => (
+              <motion.div
+                layout
+                key={project.id}
+                initial={{ opacity: 0, scale: 0.96, y: 20 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.94, y: 12 }}
+                transition={{ duration: 0.35, delay: idx * 0.05 }}
+              >
               <TiltCard
                 cursorText="VIEW"
                 onClick={() => setSelectedProject(project)}
@@ -114,8 +153,11 @@ export default function Projects() {
                 </div>
               </TiltCard>
             </motion.div>
-          ))}
-        </div>
+            ))}
+          </AnimatePresence>
+        </motion.div>
+
+        <GitHubRepos />
       </div>
 
       <ProjectModal project={selectedProject} onClose={() => setSelectedProject(null)} />

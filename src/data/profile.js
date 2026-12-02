@@ -12,7 +12,7 @@ export const PROFILE = {
   location: 'Andhra Pradesh, India',
   email: 'balasivalanka@gmail.com',
   github: 'https://github.com/SivalankaBala',
-  linkedin: 'https://www.linkedin.com/in/bala-venkata-murali-sivalanka',
+  linkedin: 'https://www.linkedin.com/in/bala-venkata-murali-sivalanka-195012346/',
   resumeUrl: '/BALA.pdf',
   aboutParagraphs: [
     "I'm a 3rd-year B.Tech Computer Science Engineering (CSE) student driven by a curiosity for how machine learning models and scalable web systems come together to solve real-world problems.",
@@ -21,7 +21,7 @@ export const PROFILE = {
   highlights: [
     { label: 'Focus Area', value: 'AI/ML & Full-Stack' },
     { label: 'Core Stack', value: 'React · Python · MERN' },
-    { label: 'Leadership', value: 'Careers360 Level 2' },
+    { label: 'Internship', value: 'Careers360 Campus Ambassador' },
     { label: 'Academic', value: '3rd Year B.Tech CSE' },
   ],
 };

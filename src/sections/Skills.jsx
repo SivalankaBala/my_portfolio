@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { SKILL_CATEGORIES } from '../data/skills';
 import SectionHeading from '../components/ui/SectionHeading';
+import SpotlightCard from '../components/ui/SpotlightCard';
 
 const containerVariants = {
   hidden: {},
@@ -22,12 +23,7 @@ export default function Skills() {
   return (
     <section id="skills" className="relative py-24 sm:py-28">
       <div className="mx-auto max-w-6xl px-5 sm:px-6">
-        <SectionHeading
-          index="02"
-          eyebrow="Skills & Stack"
-          title="Technologies I build with."
-          subtitle="Organized across full-stack engineering, data systems, and applied machine learning."
-        />
+        <SectionHeading index="02" title="SKILLS" />
 
         <motion.div
           variants={containerVariants}
@@ -37,34 +33,29 @@ export default function Skills() {
           className="grid gap-5 md:grid-cols-2 lg:grid-cols-3"
         >
           {SKILL_CATEGORIES.map((group) => (
-            <motion.div
+            <SpotlightCard
               key={group.id}
               variants={cardVariants}
-              className="glass-card spotlight-card group rounded-2xl p-6 transition-transform duration-300 hover:-translate-y-1"
+              className="group rounded-2xl p-6 transition-transform duration-300 hover:-translate-y-1"
             >
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <h3 className="font-display text-xl font-semibold text-white">
-                    {group.category}
-                  </h3>
-                  <p className="mt-1 text-xs text-gray-400">{group.subtitle}</p>
-                </div>
-                <span className="rounded-md border border-[#B9F36B]/25 bg-[#B9F36B]/10 px-2 py-0.5 font-mono text-[10px] font-medium text-[#B9F36B]">
-                  {group.accentTag}
-                </span>
+              <div className="flex items-center gap-2.5">
+                <span className="h-2 w-2 shrink-0 rounded-full bg-[#B9F36B]" />
+                <h3 className="font-mono text-xs font-semibold tracking-widest text-white uppercase">
+                  {group.category}
+                </h3>
               </div>
 
-              <div className="mt-5 flex flex-wrap gap-2">
+              <div className="mt-5 flex flex-wrap gap-2.5">
                 {group.skills.map((skill) => (
                   <span
                     key={skill}
-                    className="rounded-xl border border-white/10 bg-[#101116]/85 px-3 py-1.5 font-mono text-xs text-gray-200 transition-colors duration-200 group-hover:border-white/20 hover:!border-[#B9F36B] hover:text-[#B9F36B]"
+                    className="rounded-full border border-white/10 bg-[#101116]/90 px-4 py-1.5 text-xs font-medium text-gray-200 transition-colors duration-200 group-hover:border-white/18 hover:!border-[#B9F36B] hover:text-[#B9F36B]"
                   >
                     {skill}
                   </span>
                 ))}
               </div>
-            </motion.div>
+            </SpotlightCard>
           ))}
         </motion.div>
       </div>
