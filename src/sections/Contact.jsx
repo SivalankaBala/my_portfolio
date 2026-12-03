@@ -59,12 +59,16 @@ export default function Contact() {
       }
     }
 
-    // Fallback: open pre-filled email draft
+    // Fallback: open pre-filled Gmail compose box
     const subject = encodeURIComponent(`Portfolio Inquiry from ${formState.name}`);
     const body = encodeURIComponent(
       `Name: ${formState.name}\nEmail: ${formState.email}\n\n${formState.message}`
     );
-    window.location.href = `mailto:${PROFILE.email}?subject=${subject}&body=${body}`;
+    window.open(
+      `https://mail.google.com/mail/?view=cm&fs=1&to=${PROFILE.email}&su=${subject}&body=${body}`,
+      '_blank',
+      'noopener,noreferrer'
+    );
     setStatus('mailto');
     setFormState({ name: '', email: '', message: '', company: '' });
   };
@@ -143,7 +147,9 @@ export default function Contact() {
                 LinkedIn
               </a>
               <a
-                href={`mailto:${PROFILE.email}`}
+                href={`https://mail.google.com/mail/?view=cm&fs=1&to=${PROFILE.email}`}
+                target="_blank"
+                rel="noreferrer"
                 className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-[#101116] px-4 py-2.5 text-sm text-gray-200 transition hover:border-[#B9F36B]/50 hover:text-[#B9F36B]"
               >
                 <Mail className="h-4 w-4" />

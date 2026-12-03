@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
 import CustomCursor from './components/ui/CustomCursor';
 import CommandPalette from './components/ui/CommandPalette';
+import InteractiveBackground from './components/ui/InteractiveBackground';
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
 import Hero from './sections/Hero';
@@ -55,30 +56,32 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-        <div className="bg-grid-pattern relative min-h-screen bg-[#101116] text-[#F4F5F7] transition-colors duration-300">
-          <CustomCursor />
-          <CommandPalette
-            open={commandOpen}
-            onClose={() => setCommandOpen(false)}
-            theme={theme}
-            onToggleTheme={toggleTheme}
-          />
-          <Navbar
-            onOpenCommand={() => setCommandOpen(true)}
-            theme={theme}
-            onToggleTheme={toggleTheme}
-          />
-          <main>
-            <Hero theme={theme} />
-            <About />
-            <Skills />
-            <Projects />
-            <Experience />
-            <Education />
-            <Contact />
-          </main>
+      <div className="bg-grid-pattern relative min-h-screen bg-[#090B10] text-[#F4F5F7] transition-colors duration-300">
+        <InteractiveBackground theme={theme} />
+        <CustomCursor />
+        <CommandPalette
+          open={commandOpen}
+          onClose={() => setCommandOpen(false)}
+          theme={theme}
+          onToggleTheme={toggleTheme}
+        />
+        <Navbar
+          theme={theme}
+          onToggleTheme={toggleTheme}
+        />
+        <main className="relative z-10">
+          <Hero theme={theme} />
+          <About />
+          <Skills />
+          <Projects />
+          <Experience />
+          <Education />
+          <Contact />
+        </main>
+        <div className="relative z-10">
           <Footer />
         </div>
+      </div>
     </MotionConfig>
   );
 }

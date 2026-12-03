@@ -19,7 +19,7 @@
   }
 
   html {
-    background-color: #101116;
+    background-color: #090b10;
     color: #f4f5f7;
     font-family: var(--font-sans);
     scroll-behavior: smooth;
@@ -27,7 +27,7 @@
 
   body {
     overflow-x: hidden;
-    background-color: #101116;
+    background-color: #090b10;
   }
 
   h1, h2, h3, h4 {
@@ -39,19 +39,22 @@
 /* Custom subtle grid texture */
 .bg-grid-pattern {
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    linear-gradient(to right, rgba(185, 243, 107, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56, 189, 248, 0.03) 1px, transparent 1px);
   background-size: 48px 48px;
 }
 
 /* Glassmorphism surface */
 .glass-card {
-  background: linear-gradient(145deg, rgba(32, 35, 44, 0.85), rgba(22, 24, 31, 0.92));
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(14px);
+  background: linear-gradient(145deg, rgba(28, 33, 46, 0.72), rgba(15, 18, 26, 0.86));
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 12px 36px -12px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(18px);
 }
 
-/* Spotlight border hover via CSS custom properties */
+/* Spotlight border + interior glow hover via CSS custom properties */
 .spotlight-card {
   position: relative;
 }
@@ -63,9 +66,10 @@
   border-radius: inherit;
   padding: 1px;
   background: radial-gradient(
-    420px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
-    rgba(185, 243, 107, 0.45),
-    transparent 45%
+    440px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    rgba(185, 243, 107, 0.65),
+    rgba(56, 189, 248, 0.25) 35%,
+    transparent 55%
   );
   -webkit-mask:
     linear-gradient(#fff 0 0) content-box,
@@ -77,7 +81,23 @@
   pointer-events: none;
 }
 
-.spotlight-card:hover::before {
+.spotlight-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    380px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    rgba(185, 243, 107, 0.075),
+    transparent 52%
+  );
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+
+.spotlight-card:hover::before,
+.spotlight-card:hover::after {
   opacity: 1;
 }
 
@@ -160,34 +180,44 @@ html.light body {
 html.light .bg-grid-pattern {
   background-color: #f8fafc;
   background-image:
-    linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+    linear-gradient(to right, rgba(77, 139, 17, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(37, 99, 235, 0.045) 1px, transparent 1px);
 }
 
 html.light header {
-  background-color: rgba(248, 250, 252, 0.86) !important;
-  border-color: #e2e8f0 !important;
-  box-shadow: 0 1px 12px rgba(15, 23, 42, 0.04);
+  background-color: rgba(248, 250, 252, 0.8) !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 1px 16px rgba(15, 23, 42, 0.05);
 }
 
 html.light .glass-card {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.84), rgba(248, 250, 252, 0.78));
+  border: 1px solid rgba(15, 23, 42, 0.08);
   box-shadow:
-    0 4px 22px -6px rgba(15, 23, 42, 0.07),
-    0 1px 3px rgba(15, 23, 42, 0.04);
-  backdrop-filter: none;
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 10px 30px -10px rgba(15, 23, 42, 0.08);
+  backdrop-filter: blur(18px);
 }
 
 html.light .spotlight-card:hover {
-  box-shadow: 0 20px 42px -16px rgba(77, 139, 17, 0.16);
+  box-shadow: 0 20px 42px -16px rgba(77, 139, 17, 0.2);
 }
 
 html.light .spotlight-card::before {
   background: radial-gradient(
-    420px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
-    rgba(101, 163, 13, 0.55),
-    transparent 45%
+    440px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    rgba(77, 139, 17, 0.65),
+    rgba(37, 99, 235, 0.25) 35%,
+    transparent 55%
+  );
+}
+
+html.light .spotlight-card::after {
+  display: block;
+  background: radial-gradient(
+    380px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    rgba(132, 204, 22, 0.09),
+    transparent 52%
   );
 }
 
@@ -217,8 +247,9 @@ html.light main {
 }
 
 html.light footer {
-  background-color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.82);
   border-color: #e2e8f0;
+  backdrop-filter: blur(14px);
 }
 
 html.light [class*="bg-[#20232C]"] {

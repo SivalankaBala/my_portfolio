@@ -1,6 +1,6 @@
 import { lazy, Suspense, useRef } from 'react';
 import { motion, useMotionValue, useScroll, useSpring, useTransform } from 'framer-motion';
-import { ArrowRight, FileText, Github, Linkedin, Sparkles } from 'lucide-react';
+import { ArrowRight, FileText, Github, Linkedin, Mail } from 'lucide-react';
 import { PROFILE } from '../data/profile';
 import SplitText from '../components/ui/SplitText';
 import MagneticButton from '../components/ui/MagneticButton';
@@ -140,6 +140,16 @@ export default function Hero({ theme = 'dark' }) {
               >
                 <Linkedin className="h-5 w-5" />
               </a>
+              <a
+                href={`https://mail.google.com/mail/?view=cm&fs=1&to=${PROFILE.email}`}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Email"
+                title={`Send email to ${PROFILE.email}`}
+                className="flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-[#20232C]/70 text-gray-300 transition hover:border-[#B9F36B]/50 hover:text-[#B9F36B]"
+              >
+                <Mail className="h-5 w-5" />
+              </a>
             </div>
           </motion.div>
         </div>
@@ -157,12 +167,6 @@ export default function Hero({ theme = 'dark' }) {
             onMouseLeave={handleCorePointerLeave}
             className="glass-card relative mx-auto aspect-square w-full max-w-[460px] overflow-hidden rounded-3xl border border-white/12 p-4"
           >
-            {/* Subtle corner badge */}
-            <div className="hero-overlay-card pointer-events-none absolute top-4 left-4 z-30 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#101116]/75 px-3 py-1 backdrop-blur-md">
-              <Sparkles className="h-3.5 w-3.5 text-[#B9F36B]" />
-              <span className="font-mono text-[11px] text-gray-200">Interactive 3D Core</span>
-            </div>
-
             <div className="absolute inset-0 z-10">
               <Suspense
                 fallback={

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
-import { Menu, X, ArrowUpRight, Command, Moon, Sun } from 'lucide-react';
+import { Menu, X, ArrowUpRight, Moon, Sun } from 'lucide-react';
 import { PROFILE } from '../../data/profile';
 
 const NAV_LINKS = [
@@ -13,7 +13,7 @@ const NAV_LINKS = [
   { label: 'Contact', href: '#contact', id: 'contact' },
 ];
 
-export default function Navbar({ onOpenCommand, theme = 'dark', onToggleTheme }) {
+export default function Navbar({ theme = 'dark', onToggleTheme }) {
   const [activeId, setActiveId] = useState('hero');
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -116,16 +116,6 @@ export default function Navbar({ onOpenCommand, theme = 'dark', onToggleTheme })
                 </motion.span>
               )}
             </AnimatePresence>
-          </button>
-
-          <button
-            type="button"
-            onClick={onOpenCommand}
-            aria-label="Open quick command palette"
-            className="hidden items-center gap-1.5 rounded-xl border border-white/10 bg-[#20232C]/80 px-3 py-2 font-mono text-xs text-gray-300 transition hover:border-[#B9F36B]/50 hover:text-[#B9F36B] lg:inline-flex"
-          >
-            <Command className="h-3.5 w-3.5" />
-            <span>K</span>
           </button>
 
           <a
