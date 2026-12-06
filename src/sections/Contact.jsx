@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Check, Copy, Github, Linkedin, Mail, Send } from 'lucide-react';
 import { PROFILE } from '../data/profile';
 import SectionHeading from '../components/ui/SectionHeading';
@@ -9,8 +9,15 @@ const WEB3FORMS_KEY = import.meta.env.VITE_WEB3FORMS_KEY;
 
 export default function Contact() {
   const [formState, setFormState] = useState({ name: '', email: '', message: '', company: '' });
-  const [status, setStatus] = useState('idle'); // idle | sending | sent | mailto | error
+  const [status, setStatus] = useState('idle'); // idle | sending | sent | error
+  const [errorMsg, setErrorMsg] = useState('');
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (status !== 'sent') return undefined;
+    const timer = setTimeout(() => setStatus('idle'), 2000);
+    return () => clearTimeout(timer);
+  }, [status]);
 
   const handleCopyEmail = async () => {
     try {
@@ -27,60 +34,85 @@ export default function Contact() {
     // Honeypot check to silently drop bot submissions
     if (formState.company) return;
 
-    if (!formState.name.trim() || !formState.email.trim() || !formState.message.trim()) {
+    const cleanName = formState.name.trim();
+    const cleanEmail = formState.email.trim();
+    const cleanMessage = formState.message.trim();
+
+    if (!cleanName || !cleanEmail || !cleanMessage) {
+      setErrorMsg('Please fill in your name, email, and message.');
       setStatus('error');
       return;
     }
 
     setStatus('sending');
+    setErrorMsg('');
 
-    // If VITE_WEB3FORMS_KEY is configured, submit directly in-page without leaving the site
-    if (WEB3FORMS_KEY) {
-      try {
-        const res = await fetch('https://api.web3forms.com/submit', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({
-            access_key: WEB3FORMS_KEY,
-            name: formState.name,
-            email: formState.email,
-            message: formState.message,
-            subject: `Portfolio Inquiry from ${formState.name}`,
-          }),
-        });
-        const data = await res.json();
-        if (!res.ok || !data.success) throw new Error('Delivery failed');
-        setStatus('sent');
-        setFormState({ name: '', email: '', message: '', company: '' });
-        return;
-      } catch {
-        setStatus('error');
-        return;
+    try {
+      const endpoint = WEB3FORMS_KEY
+        ? 'https://api.web3forms.com/submit'
+        : `https://formsubmit.co/ajax/${PROFILE.email}`;
+
+      const payload = WEB3FORMS_KEY
+        ? {
+          access_key: WEB3FORMS_KEY,
+          name: cleanName,
+          email: cleanEmail,
+          message: cleanMessage,
+          subject: `Portfolio Inquiry from ${cleanName}`,
+        }
+        : {
+          name: cleanName,
+          email: cleanEmail,
+          message: cleanMessage,
+          _subject: `New Portfolio Message from ${cleanName}`,
+          _template: 'table',
+          _captcha: 'false',
+        };
+
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await res.json();
+      const succeeded = data.success === true || data.success === 'true';
+
+      if (!res.ok || !succeeded) {
+        throw new Error(data.message || 'Could not deliver message.');
       }
-    }
 
-    // Fallback: open pre-filled Gmail compose box
-    const subject = encodeURIComponent(`Portfolio Inquiry from ${formState.name}`);
-    const body = encodeURIComponent(
-      `Name: ${formState.name}\nEmail: ${formState.email}\n\n${formState.message}`
-    );
-    window.open(
-      `https://mail.google.com/mail/?view=cm&fs=1&to=${PROFILE.email}&su=${subject}&body=${body}`,
-      '_blank',
-      'noopener,noreferrer'
-    );
-    setStatus('mailto');
-    setFormState({ name: '', email: '', message: '', company: '' });
+      setStatus('sent');
+      setFormState({ name: '', email: '', message: '', company: '' });
+    } catch (err) {
+      const reason =
+        err instanceof Error && err.message ? err.message : 'Automatic delivery failed.';
+      setErrorMsg(reason);
+      setStatus('error');
+    }
   };
+
+  const gmailComposeUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${PROFILE.email}&su=${encodeURIComponent(
+    `Portfolio Inquiry from ${formState.name.trim() || 'Visitor'}`
+  )}&body=${encodeURIComponent(
+    `Name: ${formState.name}\nEmail: ${formState.email}\n\n${formState.message}`
+  )}`;
 
   return (
     <section id="contact" className="relative py-24 sm:py-28">
       <div className="mx-auto max-w-6xl px-5 sm:px-6">
         <SectionHeading
           index="06"
-          eyebrow="Contact"
-          title="Let's build something impactful."
-          subtitle="Available for internships, AI/ML collaborations, and full-stack software development roles."
+          title={
+            <>
+              LET&apos;S BUILD
+              <br />
+              SOMETHING
+              <br />
+              <span className="text-[#B9F36B]">Meaningful.</span>
+            </>
+          }
+          subtitle="Have an idea, opportunity, or project in mind? Send a message and let's connect to create something impactful together."
         />
 
         <div className="grid gap-8 lg:grid-cols-12">
@@ -168,102 +200,107 @@ export default function Contact() {
             className="rounded-3xl p-6 sm:p-8 lg:col-span-7"
           >
             <form onSubmit={handleSubmit}>
-            {/* Hidden honeypot input for anti-spam */}
-            <input
-              type="text"
-              name="company"
-              tabIndex={-1}
-              autoComplete="off"
-              value={formState.company}
-              onChange={(e) => setFormState({ ...formState, company: e.target.value })}
-              className="hidden"
-              aria-hidden="true"
-            />
-
-            <div className="grid gap-5 sm:grid-cols-2">
-              <div>
-                <label
-                  htmlFor="contact-name"
-                  className="mb-2 block font-mono text-xs uppercase tracking-wider text-gray-400"
-                >
-                  Your Name
-                </label>
-                <input
-                  id="contact-name"
-                  type="text"
-                  required
-                  placeholder="John Doe"
-                  value={formState.name}
-                  onChange={(e) => setFormState({ ...formState, name: e.target.value })}
-                  className="w-full rounded-xl border border-white/10 bg-[#101116] px-4 py-3 text-sm text-white placeholder-gray-500 transition outline-none focus:border-[#B9F36B]"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="contact-email"
-                  className="mb-2 block font-mono text-xs uppercase tracking-wider text-gray-400"
-                >
-                  Email Address
-                </label>
-                <input
-                  id="contact-email"
-                  type="email"
-                  required
-                  placeholder="john@example.com"
-                  value={formState.email}
-                  onChange={(e) => setFormState({ ...formState, email: e.target.value })}
-                  className="w-full rounded-xl border border-white/10 bg-[#101116] px-4 py-3 text-sm text-white placeholder-gray-500 transition outline-none focus:border-[#B9F36B]"
-                />
-              </div>
-            </div>
-
-            <div className="mt-5">
-              <label
-                htmlFor="contact-message"
-                className="mb-2 block font-mono text-xs uppercase tracking-wider text-gray-400"
-              >
-                Message
-              </label>
-              <textarea
-                id="contact-message"
-                rows={5}
-                required
-                placeholder="Tell me about your project, team, or opportunity..."
-                value={formState.message}
-                onChange={(e) => setFormState({ ...formState, message: e.target.value })}
-                className="w-full resize-none rounded-xl border border-white/10 bg-[#101116] px-4 py-3 text-sm text-white placeholder-gray-500 transition outline-none focus:border-[#B9F36B]"
+              {/* Hidden honeypot input for anti-spam */}
+              <input
+                type="text"
+                name="company"
+                tabIndex={-1}
+                autoComplete="off"
+                value={formState.company}
+                onChange={(e) => setFormState({ ...formState, company: e.target.value })}
+                className="hidden"
+                aria-hidden="true"
               />
-            </div>
 
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-              <MagneticButton>
-                <button
-                  type="submit"
-                  disabled={status === 'sending'}
-                  className="inline-flex items-center gap-2 rounded-2xl bg-[#B9F36B] px-6 py-3.5 text-sm font-semibold text-[#101116] transition hover:brightness-110 disabled:opacity-60"
+              <div className="grid gap-5 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="contact-name"
+                    className="mb-2 block font-mono text-xs uppercase tracking-wider text-gray-400"
+                  >
+                    Your Name
+                  </label>
+                  <input
+                    id="contact-name"
+                    type="text"
+                    required
+                    placeholder="John Doe"
+                    value={formState.name}
+                    onChange={(e) => setFormState({ ...formState, name: e.target.value })}
+                    className="w-full rounded-xl border border-white/10 bg-[#101116] px-4 py-3 text-sm text-white placeholder-gray-500 transition outline-none focus:border-[#B9F36B]"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="contact-email"
+                    className="mb-2 block font-mono text-xs uppercase tracking-wider text-gray-400"
+                  >
+                    Email Address
+                  </label>
+                  <input
+                    id="contact-email"
+                    type="email"
+                    required
+                    placeholder="john@example.com"
+                    value={formState.email}
+                    onChange={(e) => setFormState({ ...formState, email: e.target.value })}
+                    className="w-full rounded-xl border border-white/10 bg-[#101116] px-4 py-3 text-sm text-white placeholder-gray-500 transition outline-none focus:border-[#B9F36B]"
+                  />
+                </div>
+              </div>
+
+              <div className="mt-5">
+                <label
+                  htmlFor="contact-message"
+                  className="mb-2 block font-mono text-xs uppercase tracking-wider text-gray-400"
                 >
-                  {status === 'sending' ? 'Opening Mail...' : 'Send Message'}
-                  <Send className="h-4 w-4" />
-                </button>
-              </MagneticButton>
+                  Message
+                </label>
+                <textarea
+                  id="contact-message"
+                  rows={5}
+                  required
+                  placeholder="Tell me about your project, team, or opportunity..."
+                  value={formState.message}
+                  onChange={(e) => setFormState({ ...formState, message: e.target.value })}
+                  className="w-full resize-none rounded-xl border border-white/10 bg-[#101116] px-4 py-3 text-sm text-white placeholder-gray-500 transition outline-none focus:border-[#B9F36B]"
+                />
+              </div>
 
-              {status === 'sent' && (
-                <p className="font-mono text-xs text-[#B9F36B]">
-                  Message sent! Thanks for reaching out.
-                </p>
-              )}
-              {status === 'mailto' && (
-                <p className="font-mono text-xs text-[#B9F36B]">
-                  Mail client launched! Looking forward to connecting.
-                </p>
-              )}
-              {status === 'error' && (
-                <p className="font-mono text-xs text-rose-400">
-                  Please check your details and try again.
-                </p>
-              )}
-            </div>
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+                <MagneticButton>
+                  <button
+                    type="submit"
+                    disabled={status === 'sending'}
+                    className="inline-flex items-center gap-2 rounded-2xl bg-[#B9F36B] px-6 py-3.5 text-sm font-semibold text-[#101116] transition hover:brightness-110 disabled:opacity-60"
+                  >
+                    {status === 'sending' ? 'Sending...' : 'Send Message'}
+                    <Send className="h-4 w-4" />
+                  </button>
+                </MagneticButton>
+
+                {status === 'sent' && (
+                  <p className="font-mono text-xs text-[#B9F36B]">
+                    Message sent successfully! Thank you.
+                  </p>
+                )}
+                {status === 'error' && (
+                  <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-rose-400">
+                    <span>{errorMsg || 'Please check your details and try again.'}</span>
+                    {formState.name.trim() && formState.email.trim() && formState.message.trim() && (
+                      <a
+                        href={gmailComposeUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="underline decoration-rose-400/60 underline-offset-2 hover:text-[#B9F36B]"
+                      >
+                        Send via Gmail
+                      </a>
+                    )}
+                  </div>
+                )}
+              </div>
             </form>
           </SpotlightCard>
         </div>

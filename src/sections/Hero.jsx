@@ -1,4 +1,4 @@
-import { lazy, Suspense, useRef } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { motion, useMotionValue, useScroll, useSpring, useTransform } from 'framer-motion';
 import { ArrowRight, FileText, Github, Linkedin, Mail } from 'lucide-react';
 import { PROFILE } from '../data/profile';
@@ -10,6 +10,18 @@ const HeroCanvas = lazy(() => import('../components/three/HeroCanvas'));
 export default function Hero({ theme = 'dark' }) {
   const sectionRef = useRef(null);
   const coreCardRef = useRef(null);
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(min-width: 1024px)').matches : true
+  );
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const update = () => setIsDesktop(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
+
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ['start start', 'end start'],
@@ -56,7 +68,7 @@ export default function Hero({ theme = 'dark' }) {
       />
 
       <motion.div
-        style={{ y: parallaxY, opacity: parallaxOpacity }}
+        style={isDesktop ? { y: parallaxY, opacity: parallaxOpacity } : { y: 0, opacity: 1 }}
         className="relative z-10 mx-auto grid w-full max-w-6xl items-center gap-12 px-5 sm:px-6 lg:grid-cols-12"
       >
         {/* Left Column */}
@@ -167,7 +179,7 @@ export default function Hero({ theme = 'dark' }) {
             onMouseLeave={handleCorePointerLeave}
             className="glass-card relative mx-auto aspect-square w-full max-w-[460px] overflow-hidden rounded-3xl border border-white/12 p-4"
           >
-            <div className="absolute inset-0 z-10">
+            <div className="touch-pan-y absolute inset-0 z-10">
               <Suspense
                 fallback={
                   <div className="flex h-full w-full items-center justify-center">

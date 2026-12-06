@@ -15,20 +15,29 @@ export default function SpotlightCard({
   const ref = useRef(null);
   const MotionTag = as === 'article' ? motion.article : motion.div;
 
-  const handleMouseMove = (e) => {
+  const updateSpotlight = (clientX, clientY) => {
     const el = ref.current;
-    if (el) {
-      const rect = el.getBoundingClientRect();
-      el.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
-      el.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
-    }
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    el.style.setProperty('--mouse-x', `${clientX - rect.left}px`);
+    el.style.setProperty('--mouse-y', `${clientY - rect.top}px`);
+  };
+
+  const handleMouseMove = (e) => {
+    updateSpotlight(e.clientX, e.clientY);
     if (onMouseMove) onMouseMove(e);
+  };
+
+  const handleTouchStart = (e) => {
+    const touch = e.touches?.[0];
+    if (touch) updateSpotlight(touch.clientX, touch.clientY);
   };
 
   return (
     <MotionTag
       ref={ref}
       onMouseMove={handleMouseMove}
+      onTouchStart={handleTouchStart}
       className={`glass-card spotlight-card ${className}`}
       {...motionProps}
     >

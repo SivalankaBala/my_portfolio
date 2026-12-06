@@ -36,9 +36,9 @@ export default function Experience() {
               <SpotlightCard
                 as="article"
                 key={exp.id}
-                initial={{ opacity: 0, x: -16 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true, amount: 0.3 }}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.15 }}
                 transition={{ duration: 0.5, delay: idx * 0.08 }}
                 className="relative rounded-2xl p-6 sm:p-7"
               >
